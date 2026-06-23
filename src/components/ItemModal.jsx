@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useCart } from '../context/CartContext'
+import { useToast } from '../context/ToastContext'
+import { useAnalytics } from '../hooks/useAnalytics'
 
 export default function ItemModal({ item, onClose }) {
   const { addToCart } = useCart()
+  const toast = useToast()
+  const { trackAddToCart } = useAnalytics()
   const [selectedSize, setSelectedSize] = useState(null)
+  const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
 
   useEffect(() => {
@@ -12,6 +17,7 @@ export default function ItemModal({ item, onClose }) {
     } else {
       setSelectedSize(null)
     }
+    setQuantity(1)
     setAdded(false)
   }, [item])
 
@@ -21,6 +27,14 @@ export default function ItemModal({ item, onClose }) {
     return () => document.removeEventListener('keydown', handleEscape)
   }, [onClose])
 
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    if (item) {
+      document.body.style.overflow = 'hidden'
+      return () => { document.body.style.overflow = '' }
+    }
+  }, [item])
+
   if (!item) return null
 
   const currentPrice = selectedSize && item.sizes
@@ -28,15 +42,19 @@ export default function ItemModal({ item, onClose }) {
     : item.price
 
   function handleAdd() {
-    addToCart({
-      id: item.id,
-      name: item.name,
-      price: currentPrice,
-      image: item.image,
-      selectedSize: selectedSize,
-    })
+    for (let i = 0; i < quantity; i++) {
+      addToCart({
+        id: item.id,
+        name: item.name,
+        price: currentPrice,
+        image: item.image,
+        selectedSize: selectedSize,
+      })
+    }
+    trackAddToCart(item)
+    toast.success(`${quantity}x ${item.name} added to cart`)
     setAdded(true)
-    setTimeout(() => setAdded(false), 1200)
+    setTimeout(() => { setAdded(false); onClose() }, 800)
   }
 
   return (
@@ -101,11 +119,36 @@ export default function ItemModal({ item, onClose }) {
             </div>
           )}
 
+          {/* Quantity selector */}
+          <div className="mb-5">
+            <p className="text-sm font-semibold text-stone-700 mb-2">Quantity:</p>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                className="w-10 h-10 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-lg transition-colors flex items-center justify-center"
+              >
+                -
+              </button>
+              <span className="w-10 text-center font-bold text-lg text-stone-900">{quantity}</span>
+              <button
+                onClick={() => setQuantity(q => Math.min(10, q + 1))}
+                className="w-10 h-10 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-lg transition-colors flex items-center justify-center"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
           {/* Price + Add to Cart */}
           <div className="flex items-center justify-between pt-4 border-t border-stone-100">
-            <span className="text-2xl font-extrabold text-amber-600">
-              ${currentPrice.toFixed(2)}
-            </span>
+            <div>
+              <span className="text-2xl font-extrabold text-amber-600">
+                ${(currentPrice * quantity).toFixed(2)}
+              </span>
+              {quantity > 1 && (
+                <span className="text-xs text-stone-400 block">${currentPrice.toFixed(2)} each</span>
+              )}
+            </div>
             <button
               onClick={handleAdd}
               className={`px-6 py-3 rounded-full font-semibold transition-all duration-300 ${
@@ -114,7 +157,7 @@ export default function ItemModal({ item, onClose }) {
                   : 'bg-amber-500 hover:bg-amber-600 text-white hover:scale-105'
               }`}
             >
-              {added ? 'Added to Cart!' : 'Add to Cart'}
+              {added ? 'Added!' : `Add ${quantity > 1 ? quantity + ' ' : ''}to Cart`}
             </button>
           </div>
         </div>

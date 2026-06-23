@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import { AdminProvider } from './context/AdminContext'
+import { ToastProvider } from './context/ToastContext'
+import ScrollToTop from './components/ScrollToTop'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -25,20 +27,23 @@ function App() {
   return (
     <AdminProvider>
       <CartProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Admin — own layout, no Navbar/Footer */}
-            <Route path="/admin" element={<Admin />} />
+        <ToastProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <Routes>
+              {/* Admin — own layout, no Navbar/Footer */}
+              <Route path="/admin" element={<Admin />} />
 
-            {/* Client — standard layout */}
-            <Route element={<ClientLayout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/menu" element={<Menu />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+              {/* Client — standard layout */}
+              <Route element={<ClientLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/menu" element={<Menu />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
       </CartProvider>
     </AdminProvider>
   )

@@ -2,15 +2,20 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAnalytics } from '../hooks/useAnalytics'
+import { useToast } from '../context/ToastContext'
 import { submitOrder } from '../hooks/useOrders'
+import { useMenu } from '../hooks/useMenu'
 import CartItem from '../components/CartItem'
+import MenuCard from '../components/MenuCard'
 
 const TAX_RATE = 0.08
 
 export default function Cart() {
   const { cartItems, cartTotal, clearCart } = useCart()
   const { trackBeginCheckout, trackPurchase } = useAnalytics()
+  const toast = useToast()
   const navigate = useNavigate()
+  const { items: allItems } = useMenu()
 
   const [customerName, setCustomerName] = useState('')
   const [customerPhone, setCustomerPhone] = useState('')
@@ -20,6 +25,13 @@ export default function Cart() {
 
   const tax = cartTotal * TAX_RATE
   const total = cartTotal + tax
+
+  // Recommend items not in cart, preferring popular ones
+  const cartIds = new Set(cartItems.map(i => i.id))
+  const recommendations = allItems
+    .filter(i => !cartIds.has(i.id))
+    .sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
+    .slice(0, 4)
 
   useEffect(() => {
     if (cartItems.length > 0) {
@@ -58,6 +70,7 @@ export default function Cart() {
       })
 
       trackPurchase(orderId, total)
+      toast.success('Order placed successfully!')
       clearCart()
       navigate(`/order-confirmation/${orderId}`)
     } catch (err) {
@@ -183,6 +196,18 @@ export default function Cart() {
                   This is a demo. No real payment will be processed.
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* You might also like */}
+        {cartItems.length > 0 && recommendations.length > 0 && (
+          <div className="mt-16">
+            <h2 className="text-xl font-bold text-stone-900 mb-6 text-center">You might also like</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {recommendations.map(item => (
+                <MenuCard key={item.id} item={item} />
+              ))}
             </div>
           </div>
         )}

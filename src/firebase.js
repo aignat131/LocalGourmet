@@ -3,13 +3,13 @@ import { getFirestore } from 'firebase/firestore'
 import { getAnalytics, logEvent } from 'firebase/analytics'
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCVNus38wO2R9K7zPV2I7EcQPB0Tiuuizg",
-  authDomain: "localgourmet-f060b.firebaseapp.com",
-  projectId: "localgourmet-f060b",
-  storageBucket: "localgourmet-f060b.firebasestorage.app",
-  messagingSenderId: "1095974682934",
-  appId: "1:1095974682934:web:67e7eb76104460ff3d3397",
-  measurementId: "G-CWJ8BJZ23P"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 }
 
 const app = initializeApp(firebaseConfig)

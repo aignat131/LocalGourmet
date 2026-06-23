@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { useCart } from '../context/CartContext'
 import { useAnalytics } from '../hooks/useAnalytics'
+import { useToast } from '../context/ToastContext'
 
 export default function MenuCard({ item, onViewDetail }) {
   const { addToCart } = useCart()
   const { trackAddToCart } = useAnalytics()
+  const toast = useToast()
   const [added, setAdded] = useState(false)
 
   function handleAdd(e) {
     e.stopPropagation()
     addToCart({ id: item.id, name: item.name, price: item.price, image: item.image })
     trackAddToCart(item)
+    toast.success(`${item.name} added to cart`)
     setAdded(true)
     setTimeout(() => setAdded(false), 1200)
   }
